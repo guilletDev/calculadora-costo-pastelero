@@ -24,10 +24,17 @@ export async function maybeSendWelcomeEmail(user: User) {
     await sendWelcomeEmail({ to: user.email, name });
     console.log('[welcome-email] Email de bienvenida enviado a', user.email);
 
-    await admin
+    const { error: updateError } = await admin
       .from('profiles')
       .update({ welcome_email_sent: true })
       .eq('id', user.id);
+
+    if (updateError) {
+      console.error(
+        '[welcome-email] Error marcando welcome_email_sent:',
+        updateError
+      );
+    }
   } catch (error) {
     console.error('[welcome-email] Error enviando email de bienvenida:', error);
   }

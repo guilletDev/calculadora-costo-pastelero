@@ -8,6 +8,10 @@ import { toast } from 'sonner';
 import { Eye, EyeOff } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
 import { FullPageLoader } from '@/components/boot/full-page-loader';
+import {
+  DUPLICATE_ACCOUNT_MESSAGE,
+  translateAuthError,
+} from '@/lib/auth-errors';
 
 type AuthMode = 'login' | 'register';
 
@@ -175,11 +179,7 @@ export default function LoginPage() {
           password,
         });
         if (error) {
-          if (error.message.toLowerCase().includes('invalid')) {
-            toast.error('Email o contraseña incorrectos');
-          } else {
-            toast.error(error.message);
-          }
+          toast.error(translateAuthError(error));
           return;
         }
         goToDashboard();
@@ -187,18 +187,25 @@ export default function LoginPage() {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { full_name: fullName.trim() } },
+          options: {
+            data: { full_name: fullName.trim() },
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
+          },
         });
         if (error) {
-          const msg = error.message.toLowerCase();
-          if (error.code === 'email_exists' || error.code === 'user_already_exists' || msg.includes('already registered') || msg.includes('already exists')) {
-            toast.error('Ya existe una cuenta con ese email. Iniciá sesión.');
-          } else {
-            toast.error(error.message);
-          }
+          toast.error(translateAuthError(error));
+          return;
+        }
+        if (data.user?.identities?.length === 0) {
+          toast.error(DUPLICATE_ACCOUNT_MESSAGE);
           return;
         }
         if (data.session) {
+          void fetch('/api/auth/welcome', {
+            method: 'POST',
+            keepalive: true,
+          }).catch(() => {});
+          toast.success('¡Cuenta creada! Te enviamos un correo de bienvenida.');
           goToDashboard();
         } else {
           toast.success('Revisá tu correo para confirmar la cuenta.');
@@ -206,7 +213,7 @@ export default function LoginPage() {
         }
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Error de autenticación');
+      toast.error(translateAuthError(err));
     } finally {
       setLoading(false);
     }

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { createClient } from '@/utils/supabase/client';
+import { translateAuthError } from '@/lib/auth-errors';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -24,16 +25,16 @@ export default function ForgotPasswordPage() {
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${cleanOrigin}/auth/update-password`,
+        redirectTo: `${cleanOrigin}/auth/callback?next=${encodeURIComponent('/auth/update-password')}`,
       });
       if (error) {
-        toast.error(error.message);
+        toast.error(translateAuthError(error));
         return;
       }
       setSent(true);
       toast.success('Te enviamos un link para restablecer tu contraseña.');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Error al enviar el link');
+      toast.error(translateAuthError(err));
     } finally {
       setLoading(false);
     }

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Eye, EyeOff } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
+import { translateAuthError } from '@/lib/auth-errors';
 
 export default function UpdatePasswordPage() {
   const router = useRouter();
@@ -45,13 +46,13 @@ export default function UpdatePasswordPage() {
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) {
-        toast.error(error.message);
+        toast.error(translateAuthError(error));
         return;
       }
       toast.success('Contraseña actualizada correctamente');
       router.push('/dashboard');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Error al actualizar la contraseña');
+      toast.error(translateAuthError(err));
     } finally {
       setLoading(false);
     }

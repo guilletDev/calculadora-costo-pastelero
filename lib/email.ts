@@ -32,6 +32,15 @@ function getAppUrl(): string {
   return base.replace(/\/+$/, '');
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function emailLayout(content: string): string {
   const appUrl = getAppUrl();
   return `<!DOCTYPE html>
@@ -59,8 +68,9 @@ interface WelcomeEmailParams {
 
 export async function sendWelcomeEmail({ to, name }: WelcomeEmailParams): Promise<void> {
   const appUrl = getAppUrl();
+  const safeName = escapeHtml(name);
   const html = emailLayout(`
-    <h1 style="font-size:22px;margin:0 0 12px;">¡Bienvenido, ${name}! 🎂</h1>
+    <h1 style="font-size:22px;margin:0 0 12px;">¡Bienvenido, ${safeName}! 🎂</h1>
     <p style="font-size:15px;line-height:1.6;color:#5f5e5e;margin:0 0 16px;">
       Gracias por sumarte a Costo Repostero. Para comenzar a calcular costos de tus recetas,
       el primer paso es cargar al menos 2 ingredientes en tu inventario.
@@ -92,8 +102,9 @@ interface ProConfirmationEmailParams {
 
 export async function sendProConfirmationEmail({ to, name, validUntil }: ProConfirmationEmailParams): Promise<void> {
   const appUrl = getAppUrl();
+  const safeName = escapeHtml(name);
   const html = emailLayout(`
-    <h1 style="font-size:22px;margin:0 0 12px;">¡Tu Plan Pro está activo, ${name}! 🚀</h1>
+    <h1 style="font-size:22px;margin:0 0 12px;">¡Tu Plan Pro está activo, ${safeName}! 🚀</h1>
     <p style="font-size:15px;line-height:1.6;color:#5f5e5e;margin:0 0 16px;">
       Confirmamos tu pago y tu cuenta ya tiene acceso completo a Costo Repostero:
       recetas, ingredientes y productos ilimitados, cálculo de márgenes y soporte prioritario.
@@ -124,10 +135,11 @@ interface AccountDeletionEmailParams {
 
 export async function sendAccountDeletionEmail({ to, name }: AccountDeletionEmailParams): Promise<void> {
   const appUrl = getAppUrl();
+  const safeName = escapeHtml(name);
   const html = emailLayout(`
     <h1 style="font-size:22px;margin:0 0 12px;">Tu cuenta fue eliminada</h1>
     <p style="font-size:15px;line-height:1.6;color:#5f5e5e;margin:0 0 16px;">
-      Hola ${name}, te confirmamos que tu cuenta de Costo Repostero y todos tus datos
+      Hola ${safeName}, te confirmamos que tu cuenta de Costo Repostero y todos tus datos
       (recetas, ingredientes y productos) se eliminaron correctamente.
     </p>
     <p style="font-size:15px;line-height:1.6;color:#5f5e5e;margin:0 0 24px;">
